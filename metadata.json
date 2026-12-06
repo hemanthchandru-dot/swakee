@@ -1,0 +1,6 @@
+{
+  "name": "SWAKEE — Premium Contact Lenses",
+  "description": "See Beautiful. Feel Confident. Shop natural and coloured contact lenses, transparent power lenses, and prescription eye wear online in India with direct WhatsApp consultation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
