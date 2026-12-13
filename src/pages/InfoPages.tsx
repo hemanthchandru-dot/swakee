@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Instagram, Mail, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Instagram, Mail, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   buildGeneralWhatsAppMessage,
   buildWhatsAppUrl,
+  formatIndianPhone,
   getEffectiveWhatsAppNumber,
   logWhatsAppEnquiry,
 } from '../utils/whatsapp';
@@ -90,7 +91,8 @@ export function ContactPage() {
 
   const waMessage = buildGeneralWhatsAppMessage();
   const waUrl = buildWhatsAppUrl(settings?.whatsappNumber, waMessage);
-  const { isConfigured } = getEffectiveWhatsAppNumber(settings?.whatsappNumber);
+  const { number: waDigits, isConfigured } = getEffectiveWhatsAppNumber(settings?.whatsappNumber);
+  const formattedPhone = isConfigured ? formatIndianPhone(waDigits) : null;
   const instagramHandle = settings?.instagramHandle || '@swakee.lenses';
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -176,6 +178,15 @@ export function ContactPage() {
           </div>
 
           <div className="rounded-2xl border border-[#1D1B1E]/10 bg-white p-7 space-y-4 text-sm">
+            {formattedPhone && (
+              <a
+                href={`tel:+${waDigits}`}
+                className="flex items-center gap-3 text-[#1D1B1E] hover:text-[#6E515F] tabular-nums"
+              >
+                <Phone className="h-4 w-4 text-[#6E515F]" />
+                {formattedPhone}
+              </a>
+            )}
             <a
               href={`mailto:${settings?.supportEmail || 'care@swakee.in'}`}
               className="flex items-center gap-3 text-[#1D1B1E] hover:text-[#6E515F]"

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Instagram, Mail, MessageCircle } from 'lucide-react';
+import { Instagram, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import {
   buildGeneralWhatsAppMessage,
   buildWhatsAppUrl,
+  formatIndianPhone,
   getEffectiveWhatsAppNumber,
   logWhatsAppEnquiry,
 } from '../utils/whatsapp';
@@ -12,7 +13,8 @@ export function Footer() {
   const { settings } = useStore();
   const waMessage = buildGeneralWhatsAppMessage();
   const waUrl = buildWhatsAppUrl(settings?.whatsappNumber, waMessage);
-  const { isConfigured } = getEffectiveWhatsAppNumber(settings?.whatsappNumber);
+  const { number: waDigits, isConfigured } = getEffectiveWhatsAppNumber(settings?.whatsappNumber);
+  const formattedPhone = isConfigured ? formatIndianPhone(waDigits) : null;
 
   const handleFooterWhatsApp = () => {
     void logWhatsAppEnquiry({
@@ -155,6 +157,15 @@ export function Footer() {
                 <MessageCircle className="h-4 w-4 text-[#6E515F]" />
                 WhatsApp Support
               </a>
+              {formattedPhone && (
+                <a
+                  href={`tel:+${waDigits}`}
+                  className="inline-flex items-center gap-2 text-sm text-[#FAF8F5]/85 transition-colors hover:text-white tabular-nums"
+                >
+                  <Phone className="h-4 w-4 text-[#DDD4E8]" />
+                  {formattedPhone}
+                </a>
+              )}
               {!isConfigured && (
                 <p className="text-[11px] text-[#FAF8F5]/55">
                   Using placeholder WhatsApp link until store owner sets their number in Admin.

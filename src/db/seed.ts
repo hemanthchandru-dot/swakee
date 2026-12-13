@@ -410,7 +410,7 @@ export async function ensureSeeded(): Promise<void> {
           .insert(siteSettings)
           .values({
             key: 'main',
-            whatsappNumber: '919686038077',
+            whatsappNumber: '919019991541',
             announcementText:
               'SWAKEE Offer · Use code SWAKEE10 for 10% off · Complimentary India shipping above ₹999',
             heroHeadline: 'A New Look. A New You.',

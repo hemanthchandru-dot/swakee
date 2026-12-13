@@ -21,6 +21,20 @@ export function getEffectiveWhatsAppNumber(configured?: string | null): {
   return { number: WHATSAPP_PLACEHOLDER, isConfigured: false };
 }
 
+export function formatIndianPhone(configured?: string | null): string | null {
+  const digits = (configured || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  if (digits.length > 0) {
+    return `+${digits}`;
+  }
+  return null;
+}
+
 export function buildProductWhatsAppMessage(params: {
   productName: string;
   colour: string;

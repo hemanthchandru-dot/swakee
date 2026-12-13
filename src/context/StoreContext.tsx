@@ -59,7 +59,7 @@ const GUEST_WISHLIST_KEY = 'swakee_guest_wishlist_v1';
 const FALLBACK_SETTINGS: SiteSettings = {
   id: 1,
   key: 'main',
-  whatsappNumber: '919686038077',
+  whatsappNumber: '919019991541',
   announcementText:
     'Complimentary shipping across India on orders above ₹999 · Optical guidance available on WhatsApp',
   heroHeadline: 'A New Look. A New You.',
