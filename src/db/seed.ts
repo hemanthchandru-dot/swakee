@@ -412,14 +412,14 @@ export async function ensureSeeded(): Promise<void> {
             key: 'main',
             whatsappNumber: '919019991541',
             announcementText:
-              'SWAKEE Offer · Use code SWAKEE10 for 10% off · Complimentary India shipping above ₹999',
+              'Complimentary shipping across India on orders above ₹2,000 · Optical guidance available on WhatsApp',
             heroHeadline: 'A New Look. A New You.',
             heroSubheading:
               'Discover beautiful contact lenses designed to complement your style.',
             heroImageUrl: '/src/assets/images/swakee_hero_campaign_1796552660967.jpg',
             instagramHandle: '@swakee.lenses',
             supportEmail: 'care@swakee.in',
-            freeDeliveryThresholdInr: 999,
+            freeDeliveryThresholdInr: 2000,
             standardDeliveryFeeInr: 99,
             gaMeasurementId: '',
             gstin: 'To be configured in Admin Settings',

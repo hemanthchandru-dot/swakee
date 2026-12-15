@@ -61,13 +61,13 @@ const FALLBACK_SETTINGS: SiteSettings = {
   key: 'main',
   whatsappNumber: '919019991541',
   announcementText:
-    'Complimentary shipping across India on orders above ₹999 · Optical guidance available on WhatsApp',
+    'Complimentary shipping across India on orders above ₹2,000 · Optical guidance available on WhatsApp',
   heroHeadline: 'A New Look. A New You.',
   heroSubheading: 'Discover beautiful contact lenses designed to complement your style.',
   heroImageUrl: '/src/assets/images/swakee_hero_campaign_1796552660967.jpg',
   instagramHandle: '@swakee.lenses',
   supportEmail: 'care@swakee.in',
-  freeDeliveryThresholdInr: 999,
+  freeDeliveryThresholdInr: 2000,
   standardDeliveryFeeInr: 99,
   gaMeasurementId: '',
   gstin: 'To be configured in Admin Settings',
@@ -342,7 +342,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const promoDiscountInr =
     promoCode.trim().toUpperCase() === 'SWAKEE10' ? Math.round(cartSubtotal * 0.1) : 0;
   const discountedSubtotal = Math.max(0, cartSubtotal - promoDiscountInr);
-  const freeThreshold = settings?.freeDeliveryThresholdInr ?? 999;
+  const freeThreshold = settings?.freeDeliveryThresholdInr ?? 2000;
   const standardFee = settings?.standardDeliveryFeeInr ?? 99;
   const deliveryCharge =
     discountedSubtotal === 0 || discountedSubtotal >= freeThreshold ? 0 : standardFee;

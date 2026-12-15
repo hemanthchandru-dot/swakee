@@ -28,7 +28,7 @@ export function CartDrawer() {
   if (!cartDrawerOpen) return null;
 
   const discountedSubtotal = Math.max(0, cartSubtotal - promoDiscountInr);
-  const freeThreshold = settings?.freeDeliveryThresholdInr ?? 999;
+  const freeThreshold = settings?.freeDeliveryThresholdInr ?? 2000;
   const remainingForFree = Math.max(0, freeThreshold - discountedSubtotal);
 
   const waMessage = buildCartWhatsAppMessage({

@@ -365,7 +365,7 @@ app.post('/api/orders', optionalAuth, async (req: AuthRequest, res: Response) =>
     const promoDiscountInr = normalizedPromo === 'SWAKEE10' ? Math.round(subtotalInr * 0.1) : 0;
     const discountedSubtotalInr = Math.max(0, subtotalInr - promoDiscountInr);
     const discountInr = Math.max(0, mrpTotalInr - subtotalInr) + promoDiscountInr;
-    const freeThreshold = settings?.freeDeliveryThresholdInr ?? 999;
+    const freeThreshold = settings?.freeDeliveryThresholdInr ?? 2000;
     const standardFee = settings?.standardDeliveryFeeInr ?? 99;
     const deliveryChargeInr = discountedSubtotalInr >= freeThreshold ? 0 : standardFee;
     // Indian retail prices are GST-inclusive; compute embedded 12% GST component for GST-ready invoice breakdown
