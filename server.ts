@@ -832,6 +832,7 @@ export class ErrorOverlay extends HTMLElement {}
     });
     app.use(vite.middlewares);
   } else {
+    app.use('/src/assets', express.static(path.resolve(__dirname, 'src/assets')));
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {

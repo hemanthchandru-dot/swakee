@@ -486,6 +486,38 @@ const SEED_PRODUCTS = [
     safetyInformation:
       'Contact lenses are regulated medical devices. Always consult a qualified optometrist before wearing cosmetic or power lenses.',
   },
+  {
+    slug: 'swakee-leakproof-lens-case',
+    name: 'Minimalist Leak-Proof Lens Case',
+    brand: 'SWAKEE',
+    categorySlug: 'lens-care-solutions',
+    colour: 'Ivory & Lavender',
+    lensType: 'Lens Care Solution',
+    lensMaterial: 'Medical-Grade BPA-Free Polypropylene',
+    waterContent: 'Leak-Proof Screw Seal',
+    baseCurve: 'Standard Lens Fit',
+    diameter: 'Compact 62 × 30 mm',
+    replacementSchedule: 'Multi-Purpose',
+    availablePowers: ['Single Case (L / R Caps)'],
+    supportsPower: false,
+    priceInr: 149,
+    originalPriceInr: 199,
+    discountPercent: 25,
+    stockQty: 75,
+    inStock: true,
+    isBestSeller: true,
+    isDemo: false,
+    batchTraceabilityCode: 'SWK-CASE-LP26',
+    gstRatePercent: 12,
+    hsnCode: '39231090',
+    images: ['/src/assets/images/swakee_lens_case_duo_1797510040451.jpg'],
+    description:
+      'Leak-proof precision screw-cap contact lens storage case crafted in SWAKEE signature ivory and muted lavender finish with raised Left (L) and Right (R) tactile markings for hygienic daily soaking.',
+    usageInstructions:
+      'Rinse both wells and caps with fresh multi-purpose disinfecting solution (never tap water) before first use and after each wear. Fill wells with fresh solution and air-dry open during the day.',
+    safetyInformation:
+      'Eye care practitioners recommend replacing your contact lens case every 1 to 3 months to maintain optimal hygiene and prevent biofilm buildup.',
+  },
 ];
 
 let seedPromise: Promise<void> | null = null;
