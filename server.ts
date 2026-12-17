@@ -67,7 +67,12 @@ function checkRateLimit(req: Request, key: string, maxRequests = 20, windowMs = 
 
 function isSafeImageUrl(url: string): boolean {
   const trimmed = url.trim();
-  if (trimmed.startsWith('/src/assets/') || trimmed.startsWith('/api/media/')) {
+  if (
+    trimmed.startsWith('/src/assets/') ||
+    trimmed.startsWith('/assets/aistudio/') ||
+    trimmed.startsWith('/assets/alcon/') ||
+    trimmed.startsWith('/api/media/')
+  ) {
     return true;
   }
   try {

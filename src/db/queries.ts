@@ -190,7 +190,17 @@ export async function listProducts(filters: ProductFilterParams = {}) {
 
     if (filters.colour) {
       const target = filters.colour.toLowerCase();
-      filtered = filtered.filter((p) => p.colour.toLowerCase() === target);
+      const altTarget = target === 'grey' ? 'gray' : target === 'gray' ? 'grey' : target;
+      filtered = filtered.filter((p) => {
+        const col = p.colour.toLowerCase();
+        const desc = p.description.toLowerCase();
+        return (
+          col.includes(target) ||
+          col.includes(altTarget) ||
+          desc.includes(target) ||
+          desc.includes(altTarget)
+        );
+      });
     }
     if (filters.category) {
       const target = filters.category.toLowerCase();
@@ -202,10 +212,17 @@ export async function listProducts(filters: ProductFilterParams = {}) {
           return p.categorySlug === target || p.replacementSchedule.toLowerCase() === 'monthly';
         }
         if (target === 'coloured-lenses') {
-          return p.lensType !== 'Transparent Power' && p.lensType !== 'Toric Astigmatism';
+          return (
+            p.lensType !== 'Transparent Power' &&
+            p.lensType !== 'Toric Astigmatism' &&
+            p.lensType !== 'Lens Care Solution'
+          );
         }
         if (target === 'toric-astigmatism-lenses') {
           return p.categorySlug.toLowerCase() === target || p.lensType.toLowerCase().includes('toric');
+        }
+        if (target === 'lens-care-solutions') {
+          return p.categorySlug.toLowerCase() === target || p.lensType.toLowerCase().includes('solution');
         }
         if (target === 'power-lenses') {
           return p.supportsPower;

@@ -129,7 +129,9 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <p className="mt-1 text-xs text-[#5C555E]">
-                      {item.colour} · R: {item.rightEyePower} / L: {item.leftEyePower}
+                      {item.lensType === 'Lens Care Solution'
+                        ? `${item.colour} · ${item.rightEyePower}`
+                        : `${item.colour} · R: ${item.rightEyePower} / L: ${item.leftEyePower}`}
                     </p>
                     <div className="mt-3 flex items-center justify-between">
                       <div className="inline-flex items-center rounded-full border border-[#1D1B1E]/15 bg-white">

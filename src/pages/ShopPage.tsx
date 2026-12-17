@@ -6,8 +6,14 @@ import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 
 const COLOURS = ['Hazel', 'Brown', 'Grey', 'Blue', 'Green', 'Honey', 'Clear'];
-const LENS_TYPES = ['Natural Colour', 'Premium Colour', 'Transparent Power', 'Toric Astigmatism'];
-const DURATIONS = ['Daily', 'Monthly', 'Quarterly', '6-Month'];
+const LENS_TYPES = [
+  'Natural Colour',
+  'Premium Colour',
+  'Transparent Power',
+  'Toric Astigmatism',
+  'Lens Care Solution',
+];
+const DURATIONS = ['Daily', 'Monthly', 'Quarterly', '6-Month', 'Multi-Purpose'];
 const POWERS = ['0.00 (Plano)', '-1.00', '-2.00', '-3.00', '-4.00', '-5.00', '-6.00'];
 const PRICE_RANGES = [
   { label: 'All Prices', min: '', max: '' },
@@ -122,6 +128,7 @@ export function ShopPage() {
     if (category === 'coloured-lenses') return 'Coloured Contact Lenses';
     if (category === 'power-lenses') return 'Power Contact Lenses';
     if (category === 'toric-astigmatism-lenses') return 'For Astigmatism (Toric)';
+    if (category === 'lens-care-solutions') return 'Lens Care & Solutions';
     const matchedCat = categories.find((c) => c.slug === category);
     if (matchedCat) return matchedCat.name;
     return 'All Contact Lenses';
@@ -351,8 +358,7 @@ export function ShopPage() {
           </h1>
           <p className="mt-2 text-sm text-[#5C555E]">
             Showing <span className="font-semibold text-[#1D1B1E] tabular-nums">{products.length}</span>{' '}
-            {products.length === 1 ? 'product' : 'products'} · Sample catalogue items are marked as
-            Demo Products and can be edited anytime in Admin.
+            {products.length === 1 ? 'product' : 'products'} across daily, monthly, colour, toric, and lens care essentials.
           </p>
         </div>
 
@@ -390,6 +396,7 @@ export function ShopPage() {
             { label: 'Monthly Wear', value: 'monthly-wear-lenses' },
             { label: 'For Astigmatism (Toric)', value: 'toric-astigmatism-lenses' },
             { label: 'Transparent Power', value: 'transparent-power-lenses' },
+            { label: 'Lens Care & Solutions', value: 'lens-care-solutions' },
           ] as const
         ).map((tab) => {
           const active = category === tab.value && !colour && !lensType;

@@ -46,7 +46,11 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#1D1B1E]/10 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2ECE4]">
+      <div
+        className={`relative aspect-[4/3] w-full overflow-hidden ${
+          primaryImage.startsWith('/assets/') ? 'bg-white' : 'bg-[#F2ECE4]'
+        }`}
+      >
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
           {!imgError && primaryImage ? (
             <img
@@ -55,7 +59,11 @@ export function ProductCard({ product }: ProductCardProps) {
               referrerPolicy="no-referrer"
               loading="lazy"
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+                primaryImage.startsWith('/assets/')
+                  ? 'object-contain p-3'
+                  : 'object-cover'
+              }`}
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#EFEAF4] to-[#F2ECE4] p-6 text-center">

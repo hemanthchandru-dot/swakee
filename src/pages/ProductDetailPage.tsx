@@ -26,6 +26,43 @@ import { EyeTryOn } from '../components/EyeTryOn';
 const CYL_OPTIONS = ['-0.75', '-1.25', '-1.75', '-2.25'];
 const AXIS_OPTIONS = Array.from({ length: 18 }, (_, i) => `${(i + 1) * 10}°`);
 
+const SHADE_SWATCH_MAP: Record<string, string> = {
+  hazel: '#B48344',
+  'pure hazel': '#B48344',
+  'allure hazel': '#A6753D',
+  brown: '#7A4E2D',
+  grey: '#949CA4',
+  gray: '#949CA4',
+  'allure grey': '#8B939A',
+  'sterling gray': '#A6AFB7',
+  blue: '#5482A6',
+  'allure blue': '#4E7B9E',
+  'brilliant blue': '#2F6FB2',
+  green: '#558468',
+  'gemstone green': '#377858',
+  honey: '#D49B3B',
+};
+
+function extractAvailableShades(description: string): string[] {
+  const match = description.match(/Available shades:\s*([^\n.]+)/i);
+  if (!match) return [];
+  return match[1]
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function mapShadeToTryOn(shade: string): string {
+  const s = shade.toLowerCase();
+  if (s.includes('hazel')) return 'Hazel';
+  if (s.includes('brown')) return 'Brown';
+  if (s.includes('grey') || s.includes('gray')) return 'Grey';
+  if (s.includes('blue')) return 'Blue';
+  if (s.includes('green')) return 'Green';
+  if (s.includes('honey')) return 'Honey';
+  return 'Hazel';
+}
+
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const {
@@ -45,6 +82,7 @@ export function ProductDetailPage() {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
 
   const [samePowerBothEyes, setSamePowerBothEyes] = useState(true);
+  const [selectedShade, setSelectedShade] = useState('');
   const [rightPower, setRightPower] = useState('0.00 (Plano)');
   const [leftPower, setLeftPower] = useState('0.00 (Plano)');
   const [includeAstigmatism, setIncludeAstigmatism] = useState(false);
@@ -70,6 +108,8 @@ export function ProductDetailPage() {
       }
       const data = (await res.json()) as Product;
       setProduct(data);
+      const shades = extractAvailableShades(data.description);
+      setSelectedShade(shades[0] || data.colour);
       const defaultPw = data.availablePowers[0] || '0.00 (Plano)';
       setRightPower(defaultPw);
       setLeftPower(defaultPw);
@@ -168,26 +208,36 @@ export function ProductDetailPage() {
     );
   }
 
+  const availableShades = extractAvailableShades(product.description);
+  const activeColour = selectedShade || product.colour;
+  const isSolution =
+    !product.supportsPower || product.lensType === 'Lens Care Solution';
   const isToricProduct =
     product.lensType.toLowerCase().includes('toric') ||
     product.categorySlug === 'toric-astigmatism-lenses';
-  const toricActive = isToricProduct || includeAstigmatism;
-  const formattedRightPower = toricActive
-    ? `SPH ${rightPower} / CYL ${rightCyl} × ${rightAxis}`
-    : rightPower;
-  const formattedLeftPower = samePowerBothEyes
-    ? formattedRightPower
+  const toricActive = !isSolution && (isToricProduct || includeAstigmatism);
+  const formattedRightPower = isSolution
+    ? product.availablePowers[0] || 'Standard Pack'
     : toricActive
-      ? `SPH ${leftPower} / CYL ${leftCyl} × ${leftAxis}`
-      : leftPower;
-  const powerDisplay = samePowerBothEyes
-    ? `Both Eyes: ${formattedRightPower}`
-    : `Right (OD): ${formattedRightPower}, Left (OS): ${formattedLeftPower}`;
+      ? `SPH ${rightPower} / CYL ${rightCyl} × ${rightAxis}`
+      : rightPower;
+  const formattedLeftPower = isSolution
+    ? formattedRightPower
+    : samePowerBothEyes
+      ? formattedRightPower
+      : toricActive
+        ? `SPH ${leftPower} / CYL ${leftCyl} × ${leftAxis}`
+        : leftPower;
+  const powerDisplay = isSolution
+    ? formattedRightPower
+    : samePowerBothEyes
+      ? `Both Eyes: ${formattedRightPower}`
+      : `Right (OD): ${formattedRightPower}, Left (OS): ${formattedLeftPower}`;
   const isSaved = wishlistIds.has(product.id);
 
   const waMessage = buildProductWhatsAppMessage({
     productName: product.name,
-    colour: product.colour,
+    colour: activeColour,
     power: powerDisplay,
     quantity,
     priceInr: product.priceInr * quantity,
@@ -200,7 +250,7 @@ export function ProductDetailPage() {
       productId: product.id,
       slug: product.slug,
       name: product.name,
-      colour: product.colour,
+      colour: activeColour,
       lensType: product.lensType,
       replacementSchedule: product.replacementSchedule,
       rightEyePower: formattedRightPower,
@@ -219,7 +269,7 @@ export function ProductDetailPage() {
       source: 'whatsapp_product',
       productId: product.id,
       productName: product.name,
-      colour: product.colour,
+      colour: activeColour,
       power: powerDisplay,
       quantity,
       estimatedPriceInr: product.priceInr * quantity,
@@ -286,12 +336,26 @@ export function ProductDetailPage() {
         {/* Gallery */}
         <div className="lg:col-span-6">
           <div className="lg:sticky lg:top-28 space-y-4">
-            <div className="overflow-hidden rounded-3xl border border-[#1D1B1E]/10 bg-[#F2ECE4]">
+            <div
+              className={`overflow-hidden rounded-3xl border border-[#1D1B1E]/10 ${
+                (product.images[selectedImageIdx] || product.images[0] || '').startsWith(
+                  '/assets/',
+                )
+                  ? 'bg-white'
+                  : 'bg-[#F2ECE4]'
+              }`}
+            >
               <img
                 src={product.images[selectedImageIdx] || product.images[0]}
                 alt={`${product.name} view ${selectedImageIdx + 1}`}
                 referrerPolicy="no-referrer"
-                className="aspect-[4/3] w-full object-cover"
+                className={`aspect-[4/3] w-full ${
+                  (product.images[selectedImageIdx] || product.images[0] || '').startsWith(
+                    '/assets/',
+                  )
+                    ? 'object-contain p-6'
+                    : 'object-cover'
+                }`}
               />
             </div>
 
@@ -320,10 +384,12 @@ export function ProductDetailPage() {
             )}
 
             {product.lensType !== 'Transparent Power' &&
-              product.lensType !== 'Toric Astigmatism' && (
+              product.lensType !== 'Toric Astigmatism' &&
+              product.lensType !== 'Lens Care Solution' && (
                 <EyeTryOn
                   mode="compact"
-                  initialShade={product.colour}
+                  key={mapShadeToTryOn(activeColour)}
+                  initialShade={mapShadeToTryOn(activeColour)}
                   productName={product.name}
                   productPriceInr={product.priceInr}
                 />
@@ -394,132 +460,104 @@ export function ProductDetailPage() {
             </p>
           </div>
 
-          {/* Power Selection Module */}
+          {/* Shade & Power Selection Module */}
           <div className="rounded-2xl border border-[#1D1B1E]/10 bg-white p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-sans text-sm font-semibold text-[#1D1B1E]">
-                {toricActive
-                  ? 'Select Prescription (SPH · CYL · AXIS)'
-                  : 'Select Optical Power (Sphere)'}
-              </h2>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#5C555E]">
-                <input
-                  type="checkbox"
-                  checked={samePowerBothEyes}
-                  onChange={(e) => setSamePowerBothEyes(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#1D1B1E]/30 accent-[#1D1B1E]"
-                />
-                Same power for both eyes
-              </label>
-            </div>
-
-            {!isToricProduct && product.supportsPower && (
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#1D1B1E]/10 bg-[#FAF8F5] px-3.5 py-2.5 text-xs text-[#464049]">
-                <span>Have astigmatism? Include CYL &amp; AXIS parameters</span>
-                <input
-                  type="checkbox"
-                  checked={includeAstigmatism}
-                  onChange={(e) => setIncludeAstigmatism(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#1D1B1E]/30 accent-[#1D1B1E]"
-                />
-              </label>
-            )}
-
-            <div className="space-y-4">
-              {/* Right Eye (or Both Eyes) */}
-              <div className="rounded-xl border border-[#1D1B1E]/8 bg-[#FAF8F5]/70 p-3.5 space-y-3">
-                <p className="text-xs font-semibold text-[#1D1B1E]">
-                  {samePowerBothEyes ? 'Both Eyes (OD / OS)' : 'Right Eye (OD)'}
-                </p>
-                <div
-                  className={`grid gap-3 ${toricActive ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}
-                >
-                  <div>
-                    <label
-                      htmlFor="right-eye-power"
-                      className="block text-[11px] font-medium text-[#5C555E]"
-                    >
-                      Sphere (SPH)
-                    </label>
-                    <select
-                      id="right-eye-power"
-                      value={rightPower}
-                      onChange={(e) => setRightPower(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] focus:border-[#8C6D7B] focus:outline-none"
-                    >
-                      {product.availablePowers.map((pw) => (
-                        <option key={pw} value={pw}>
-                          {pw}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {toricActive && (
-                    <>
-                      <div>
-                        <label
-                          htmlFor="right-eye-cyl"
-                          className="block text-[11px] font-medium text-[#5C555E]"
-                        >
-                          Cylinder (CYL)
-                        </label>
-                        <select
-                          id="right-eye-cyl"
-                          value={rightCyl}
-                          onChange={(e) => setRightCyl(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
-                        >
-                          {CYL_OPTIONS.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="right-eye-axis"
-                          className="block text-[11px] font-medium text-[#5C555E]"
-                        >
-                          Axis (10°–180°)
-                        </label>
-                        <select
-                          id="right-eye-axis"
-                          value={rightAxis}
-                          onChange={(e) => setRightAxis(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
-                        >
-                          {AXIS_OPTIONS.map((ax) => (
-                            <option key={ax} value={ax}>
-                              {ax}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </>
-                  )}
+            {availableShades.length > 0 && (
+              <div className="space-y-2.5 border-b border-[#1D1B1E]/10 pb-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-sans text-sm font-semibold text-[#1D1B1E]">
+                    Select Lens Shade
+                  </h2>
+                  <span className="text-xs font-medium text-[#6E515F]">{activeColour}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {availableShades.map((shadeName) => {
+                    const isActive = activeColour.toLowerCase() === shadeName.toLowerCase();
+                    const hex = SHADE_SWATCH_MAP[shadeName.toLowerCase()] || '#8C6D7B';
+                    return (
+                      <button
+                        key={shadeName}
+                        type="button"
+                        onClick={() => setSelectedShade(shadeName)}
+                        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                          isActive
+                            ? 'border-[#1D1B1E] bg-[#EFEAF4] text-[#1D1B1E]'
+                            : 'border-[#1D1B1E]/15 bg-[#FAF8F5] text-[#5C555E] hover:border-[#8C6D7B] hover:text-[#1D1B1E]'
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-white shadow-xs"
+                          style={{ backgroundColor: hex }}
+                        />
+                        {shadeName}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+            )}
 
-              {/* Left Eye (OS) when different powers */}
-              {!samePowerBothEyes && (
+            {isSolution ? (
+              <div className="rounded-xl border border-[#1D1B1E]/10 bg-[#FAF8F5] p-4 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-[#5C555E]">Pack Size</p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#1D1B1E]">
+                    {formattedRightPower}
+                  </p>
+                </div>
+                <span className="text-xs text-[#6E515F] font-medium">No optical power required</span>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-sans text-sm font-semibold text-[#1D1B1E]">
+                    {toricActive
+                      ? 'Select Prescription (SPH · CYL · AXIS)'
+                      : 'Select Optical Power (Sphere)'}
+                  </h2>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#5C555E]">
+                    <input
+                      type="checkbox"
+                      checked={samePowerBothEyes}
+                      onChange={(e) => setSamePowerBothEyes(e.target.checked)}
+                      className="h-4 w-4 rounded border-[#1D1B1E]/30 accent-[#1D1B1E]"
+                    />
+                    Same power for both eyes
+                  </label>
+                </div>
+
+                {!isToricProduct && product.supportsPower && (
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#1D1B1E]/10 bg-[#FAF8F5] px-3.5 py-2.5 text-xs text-[#464049]">
+                    <span>Have astigmatism? Include CYL &amp; AXIS parameters</span>
+                    <input
+                      type="checkbox"
+                      checked={includeAstigmatism}
+                      onChange={(e) => setIncludeAstigmatism(e.target.checked)}
+                      className="h-4 w-4 rounded border-[#1D1B1E]/30 accent-[#1D1B1E]"
+                    />
+                  </label>
+                )}
+
+              <div className="space-y-4">
+                {/* Right Eye (or Both Eyes) */}
                 <div className="rounded-xl border border-[#1D1B1E]/8 bg-[#FAF8F5]/70 p-3.5 space-y-3">
-                  <p className="text-xs font-semibold text-[#1D1B1E]">Left Eye (OS)</p>
+                  <p className="text-xs font-semibold text-[#1D1B1E]">
+                    {samePowerBothEyes ? 'Both Eyes (OD / OS)' : 'Right Eye (OD)'}
+                  </p>
                   <div
                     className={`grid gap-3 ${toricActive ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}
                   >
                     <div>
                       <label
-                        htmlFor="left-eye-power"
+                        htmlFor="right-eye-power"
                         className="block text-[11px] font-medium text-[#5C555E]"
                       >
                         Sphere (SPH)
                       </label>
                       <select
-                        id="left-eye-power"
-                        value={leftPower}
-                        onChange={(e) => setLeftPower(e.target.value)}
+                        id="right-eye-power"
+                        value={rightPower}
+                        onChange={(e) => setRightPower(e.target.value)}
                         className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] focus:border-[#8C6D7B] focus:outline-none"
                       >
                         {product.availablePowers.map((pw) => (
@@ -534,15 +572,15 @@ export function ProductDetailPage() {
                       <>
                         <div>
                           <label
-                            htmlFor="left-eye-cyl"
+                            htmlFor="right-eye-cyl"
                             className="block text-[11px] font-medium text-[#5C555E]"
                           >
                             Cylinder (CYL)
                           </label>
                           <select
-                            id="left-eye-cyl"
-                            value={leftCyl}
-                            onChange={(e) => setLeftCyl(e.target.value)}
+                            id="right-eye-cyl"
+                            value={rightCyl}
+                            onChange={(e) => setRightCyl(e.target.value)}
                             className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
                           >
                             {CYL_OPTIONS.map((c) => (
@@ -554,15 +592,15 @@ export function ProductDetailPage() {
                         </div>
                         <div>
                           <label
-                            htmlFor="left-eye-axis"
+                            htmlFor="right-eye-axis"
                             className="block text-[11px] font-medium text-[#5C555E]"
                           >
                             Axis (10°–180°)
                           </label>
                           <select
-                            id="left-eye-axis"
-                            value={leftAxis}
-                            onChange={(e) => setLeftAxis(e.target.value)}
+                            id="right-eye-axis"
+                            value={rightAxis}
+                            onChange={(e) => setRightAxis(e.target.value)}
                             className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
                           >
                             {AXIS_OPTIONS.map((ax) => (
@@ -576,8 +614,85 @@ export function ProductDetailPage() {
                     )}
                   </div>
                 </div>
-              )}
-            </div>
+
+                {/* Left Eye (OS) when different powers */}
+                {!samePowerBothEyes && (
+                  <div className="rounded-xl border border-[#1D1B1E]/8 bg-[#FAF8F5]/70 p-3.5 space-y-3">
+                    <p className="text-xs font-semibold text-[#1D1B1E]">Left Eye (OS)</p>
+                    <div
+                      className={`grid gap-3 ${toricActive ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}
+                    >
+                      <div>
+                        <label
+                          htmlFor="left-eye-power"
+                          className="block text-[11px] font-medium text-[#5C555E]"
+                        >
+                          Sphere (SPH)
+                        </label>
+                        <select
+                          id="left-eye-power"
+                          value={leftPower}
+                          onChange={(e) => setLeftPower(e.target.value)}
+                          className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] focus:border-[#8C6D7B] focus:outline-none"
+                        >
+                          {product.availablePowers.map((pw) => (
+                            <option key={pw} value={pw}>
+                              {pw}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {toricActive && (
+                        <>
+                          <div>
+                            <label
+                              htmlFor="left-eye-cyl"
+                              className="block text-[11px] font-medium text-[#5C555E]"
+                            >
+                              Cylinder (CYL)
+                            </label>
+                            <select
+                              id="left-eye-cyl"
+                              value={leftCyl}
+                              onChange={(e) => setLeftCyl(e.target.value)}
+                              className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
+                            >
+                              {CYL_OPTIONS.map((c) => (
+                                <option key={c} value={c}>
+                                  {c}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="left-eye-axis"
+                              className="block text-[11px] font-medium text-[#5C555E]"
+                            >
+                              Axis (10°–180°)
+                            </label>
+                            <select
+                              id="left-eye-axis"
+                              value={leftAxis}
+                              onChange={(e) => setLeftAxis(e.target.value)}
+                              className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
+                            >
+                              {AXIS_OPTIONS.map((ax) => (
+                                <option key={ax} value={ax}>
+                                  {ax}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+            )}
 
             {/* Quantity */}
             <div className="flex items-center justify-between pt-1">
@@ -606,17 +721,19 @@ export function ProductDetailPage() {
             </div>
 
             {/* Prescription Verification Notice */}
-            <div className="rounded-xl bg-[#EFEAF4]/70 p-4 text-xs leading-relaxed text-[#464049]">
-              <p className="flex items-center gap-1.5 font-semibold text-[#1D1B1E]">
-                <AlertTriangle className="h-4 w-4 text-[#6E515F]" />
-                Prescription &amp; Suitability Notice
-              </p>
-              <p className="mt-1">
-                Even non-power (0.00 Plano) cosmetic lenses are medical devices and may not suit
-                every eye. Please ensure you have a recent eye examination and base-curve fit check
-                from a qualified optometrist. Prescription confirmation is required at checkout.
-              </p>
-            </div>
+            {!isSolution && (
+              <div className="rounded-xl bg-[#EFEAF4]/70 p-4 text-xs leading-relaxed text-[#464049]">
+                <p className="flex items-center gap-1.5 font-semibold text-[#1D1B1E]">
+                  <AlertTriangle className="h-4 w-4 text-[#6E515F]" />
+                  Prescription &amp; Suitability Notice
+                </p>
+                <p className="mt-1">
+                  Even non-power (0.00 Plano) cosmetic lenses are medical devices and may not suit
+                  every eye. Please ensure you have a recent eye examination and base-curve fit check
+                  from a qualified optometrist. Prescription confirmation is required at checkout.
+                </p>
+              </div>
+            )}
 
             {/* Primary & WhatsApp CTAs */}
             <div className="flex flex-col gap-3 sm:flex-row">

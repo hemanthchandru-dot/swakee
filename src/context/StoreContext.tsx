@@ -61,7 +61,7 @@ const FALLBACK_SETTINGS: SiteSettings = {
   key: 'main',
   whatsappNumber: '919019991541',
   announcementText:
-    'Complimentary shipping across India on orders above ₹2,000 · Optical guidance available on WhatsApp',
+    'Complimentary shipping across Bangalore on orders above ₹2,000 · Optical guidance available on WhatsApp',
   heroHeadline: 'A New Look. A New You.',
   heroSubheading: 'Discover beautiful contact lenses designed to complement your style.',
   heroImageUrl: '/src/assets/images/swakee_hero_campaign_1796552660967.jpg',
@@ -252,7 +252,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     (incoming: Omit<CartItem, 'key'>) => {
-      const key = `${incoming.productId}:${incoming.rightEyePower}:${incoming.leftEyePower}`;
+      const key = `${incoming.productId}:${incoming.colour}:${incoming.rightEyePower}:${incoming.leftEyePower}`;
       setCart((prev) => {
         const idx = prev.findIndex((i) => i.key === key);
         if (idx >= 0) {

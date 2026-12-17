@@ -695,13 +695,17 @@ export function AdminDashboardPage() {
                     }
                     className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-[#FAF8F5] px-3 py-2 text-sm"
                   >
-                    {['Natural Colour', 'Premium Colour', 'Transparent Power', 'Toric Astigmatism'].map(
-                      (t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ),
-                    )}
+                    {[
+                      'Natural Colour',
+                      'Premium Colour',
+                      'Transparent Power',
+                      'Toric Astigmatism',
+                      'Lens Care Solution',
+                    ].map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -792,7 +796,7 @@ export function AdminDashboardPage() {
                     }
                     className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-[#FAF8F5] px-3 py-2 text-sm"
                   >
-                    {['Daily', 'Monthly', 'Quarterly', '6-Month'].map((s) => (
+                    {['Daily', 'Monthly', 'Quarterly', '6-Month', 'Multi-Purpose'].map((s) => (
                       <option key={s} value={s}>
                         {s}
                       </option>

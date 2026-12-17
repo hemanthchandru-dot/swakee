@@ -96,7 +96,8 @@ export function CheckoutPage() {
 
   const hasPowerItem = cart.some(
     (item) =>
-      !item.rightEyePower.includes('0.00') || !item.leftEyePower.includes('0.00'),
+      item.lensType !== 'Lens Care Solution' &&
+      (!item.rightEyePower.includes('0.00') || !item.leftEyePower.includes('0.00')),
   );
 
   const waCartMessage = buildCartWhatsAppMessage({

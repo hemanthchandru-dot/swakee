@@ -104,8 +104,16 @@ export function CartPage() {
                       {item.colour} · {item.replacementSchedule}
                     </p>
                     <p className="mt-1 text-xs text-[#1D1B1E]">
-                      Right Eye (OD): <span className="font-medium">{item.rightEyePower}</span> ·
-                      Left Eye (OS): <span className="font-medium">{item.leftEyePower}</span>
+                      {item.lensType === 'Lens Care Solution' ? (
+                        <>
+                          Pack Size: <span className="font-medium">{item.rightEyePower}</span>
+                        </>
+                      ) : (
+                        <>
+                          Right Eye (OD): <span className="font-medium">{item.rightEyePower}</span> ·
+                          Left Eye (OS): <span className="font-medium">{item.leftEyePower}</span>
+                        </>
+                      )}
                     </p>
                   </div>
 
