@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { label: 'Shop All', to: '/shop' },
   { label: 'Coloured Lenses', to: '/shop?category=coloured-lenses' },
   { label: 'Power Lenses', to: '/shop?category=power-lenses' },
+  { label: 'Toric Lenses', to: '/shop?category=toric-astigmatism-lenses' },
   { label: 'Best Sellers', to: '/shop?bestSeller=true' },
   { label: 'About Us', to: '/about' },
   { label: 'Contact', to: '/contact' },
@@ -69,7 +70,7 @@ export function Header() {
           {/* Zone 2: Clean Single-Line Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-7 text-sm font-medium text-[#5C555E]"
+            className="hidden xl:flex items-center gap-5 2xl:gap-7 text-sm font-medium text-[#5C555E]"
           >
             {NAV_LINKS.map((item) => {
               const currentFull = `${location.pathname}${location.search}`;

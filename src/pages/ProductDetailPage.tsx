@@ -25,6 +25,7 @@ import { EyeTryOn } from '../components/EyeTryOn';
 
 const CYL_OPTIONS = ['-0.75', '-1.25', '-1.75', '-2.25'];
 const AXIS_OPTIONS = Array.from({ length: 18 }, (_, i) => `${(i + 1) * 10}°`);
+const ADD_OPTIONS = ['LOW (+0.75 to +1.25)', 'MED (+1.50 to +1.75)', 'HIGH (+2.00 to +2.50)'];
 
 const SHADE_SWATCH_MAP: Record<string, string> = {
   hazel: '#B48344',
@@ -90,6 +91,8 @@ export function ProductDetailPage() {
   const [leftCyl, setLeftCyl] = useState('-0.75');
   const [rightAxis, setRightAxis] = useState('180°');
   const [leftAxis, setLeftAxis] = useState('180°');
+  const [rightAdd, setRightAdd] = useState('LOW (+0.75 to +1.25)');
+  const [leftAdd, setLeftAdd] = useState('LOW (+0.75 to +1.25)');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'description' | 'usage' | 'safety'>('description');
 
@@ -121,6 +124,8 @@ export function ProductDetailPage() {
       setLeftCyl('-0.75');
       setRightAxis('180°');
       setLeftAxis('180°');
+      setRightAdd('LOW (+0.75 to +1.25)');
+      setLeftAdd('LOW (+0.75 to +1.25)');
       setSelectedImageIdx(0);
     } catch (err: any) {
       setError(err.message || 'Could not load product.');
@@ -215,19 +220,37 @@ export function ProductDetailPage() {
   const isToricProduct =
     product.lensType.toLowerCase().includes('toric') ||
     product.categorySlug === 'toric-astigmatism-lenses';
-  const toricActive = !isSolution && (isToricProduct || includeAstigmatism);
+  const isMultifocalProduct = product.lensType.toLowerCase().includes('multifocal');
+  const isSphOnly = /\bSPH[\s-]?only\b|\bspherical\s*\(SPH\s*only\)/i.test(product.description);
+  const toricActive =
+    !isSolution && !isMultifocalProduct && !isSphOnly && (isToricProduct || includeAstigmatism);
+  const cylMaxMatch = product.description.match(/CYL up to (-?\d+(?:\.\d+)?)/i);
+  const maxCylMagnitude = cylMaxMatch ? Math.abs(parseFloat(cylMaxMatch[1])) : null;
+  const availableCylOptions = maxCylMagnitude
+    ? CYL_OPTIONS.filter((c) => Math.abs(parseFloat(c)) <= maxCylMagnitude)
+    : CYL_OPTIONS;
+  const effectiveRightCyl = availableCylOptions.includes(rightCyl)
+    ? rightCyl
+    : availableCylOptions[0] || '-0.75';
+  const effectiveLeftCyl = availableCylOptions.includes(leftCyl)
+    ? leftCyl
+    : availableCylOptions[0] || '-0.75';
   const formattedRightPower = isSolution
     ? product.availablePowers[0] || 'Standard Pack'
-    : toricActive
-      ? `SPH ${rightPower} / CYL ${rightCyl} × ${rightAxis}`
-      : rightPower;
+    : isMultifocalProduct
+      ? `SPH ${rightPower} / ADD ${rightAdd}`
+      : toricActive
+        ? `SPH ${rightPower} / CYL ${effectiveRightCyl} × ${rightAxis}`
+        : rightPower;
   const formattedLeftPower = isSolution
     ? formattedRightPower
     : samePowerBothEyes
       ? formattedRightPower
-      : toricActive
-        ? `SPH ${leftPower} / CYL ${leftCyl} × ${leftAxis}`
-        : leftPower;
+      : isMultifocalProduct
+        ? `SPH ${leftPower} / ADD ${leftAdd}`
+        : toricActive
+          ? `SPH ${leftPower} / CYL ${effectiveLeftCyl} × ${leftAxis}`
+          : leftPower;
   const powerDisplay = isSolution
     ? formattedRightPower
     : samePowerBothEyes
@@ -383,9 +406,13 @@ export function ProductDetailPage() {
               </div>
             )}
 
-            {product.lensType !== 'Transparent Power' &&
-              product.lensType !== 'Toric Astigmatism' &&
-              product.lensType !== 'Lens Care Solution' && (
+            {/packaging\/picture may differ/i.test(product.description) && (
+              <p className="text-xs leading-relaxed text-[#5C555E]">
+                Note: Product packaging/picture may differ depending on the selected power.
+              </p>
+            )}
+
+            {(product.lensType === 'Natural Colour' || product.lensType === 'Premium Colour') && (
                 <EyeTryOn
                   mode="compact"
                   key={mapShadeToTryOn(activeColour)}
@@ -513,7 +540,9 @@ export function ProductDetailPage() {
                   <h2 className="font-sans text-sm font-semibold text-[#1D1B1E]">
                     {toricActive
                       ? 'Select Prescription (SPH · CYL · AXIS)'
-                      : 'Select Optical Power (Sphere)'}
+                      : isMultifocalProduct
+                        ? 'Select Prescription (SPH · ADD)'
+                        : 'Select Optical Power (Sphere)'}
                   </h2>
                   <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#5C555E]">
                     <input
@@ -526,7 +555,7 @@ export function ProductDetailPage() {
                   </label>
                 </div>
 
-                {!isToricProduct && product.supportsPower && (
+                {!isToricProduct && !isMultifocalProduct && !isSphOnly && product.supportsPower && (
                   <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#1D1B1E]/10 bg-[#FAF8F5] px-3.5 py-2.5 text-xs text-[#464049]">
                     <span>Have astigmatism? Include CYL &amp; AXIS parameters</span>
                     <input
@@ -545,7 +574,13 @@ export function ProductDetailPage() {
                     {samePowerBothEyes ? 'Both Eyes (OD / OS)' : 'Right Eye (OD)'}
                   </p>
                   <div
-                    className={`grid gap-3 ${toricActive ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}
+                    className={`grid gap-3 ${
+                      toricActive
+                        ? 'grid-cols-1 sm:grid-cols-3'
+                        : isMultifocalProduct
+                          ? 'grid-cols-1 sm:grid-cols-2'
+                          : 'grid-cols-1'
+                    }`}
                   >
                     <div>
                       <label
@@ -579,11 +614,11 @@ export function ProductDetailPage() {
                           </label>
                           <select
                             id="right-eye-cyl"
-                            value={rightCyl}
+                            value={effectiveRightCyl}
                             onChange={(e) => setRightCyl(e.target.value)}
                             className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
                           >
-                            {CYL_OPTIONS.map((c) => (
+                            {availableCylOptions.map((c) => (
                               <option key={c} value={c}>
                                 {c}
                               </option>
@@ -612,6 +647,29 @@ export function ProductDetailPage() {
                         </div>
                       </>
                     )}
+
+                    {isMultifocalProduct && (
+                      <div>
+                        <label
+                          htmlFor="right-eye-add"
+                          className="block text-[11px] font-medium text-[#5C555E]"
+                        >
+                          Reading Addition (ADD)
+                        </label>
+                        <select
+                          id="right-eye-add"
+                          value={rightAdd}
+                          onChange={(e) => setRightAdd(e.target.value)}
+                          className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
+                        >
+                          {ADD_OPTIONS.map((addOpt) => (
+                            <option key={addOpt} value={addOpt}>
+                              {addOpt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -620,7 +678,13 @@ export function ProductDetailPage() {
                   <div className="rounded-xl border border-[#1D1B1E]/8 bg-[#FAF8F5]/70 p-3.5 space-y-3">
                     <p className="text-xs font-semibold text-[#1D1B1E]">Left Eye (OS)</p>
                     <div
-                      className={`grid gap-3 ${toricActive ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}
+                      className={`grid gap-3 ${
+                        toricActive
+                          ? 'grid-cols-1 sm:grid-cols-3'
+                          : isMultifocalProduct
+                            ? 'grid-cols-1 sm:grid-cols-2'
+                            : 'grid-cols-1'
+                      }`}
                     >
                       <div>
                         <label
@@ -654,11 +718,11 @@ export function ProductDetailPage() {
                             </label>
                             <select
                               id="left-eye-cyl"
-                              value={leftCyl}
+                              value={effectiveLeftCyl}
                               onChange={(e) => setLeftCyl(e.target.value)}
                               className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
                             >
-                              {CYL_OPTIONS.map((c) => (
+                              {availableCylOptions.map((c) => (
                                 <option key={c} value={c}>
                                   {c}
                                 </option>
@@ -686,6 +750,29 @@ export function ProductDetailPage() {
                             </select>
                           </div>
                         </>
+                      )}
+
+                      {isMultifocalProduct && (
+                        <div>
+                          <label
+                            htmlFor="left-eye-add"
+                            className="block text-[11px] font-medium text-[#5C555E]"
+                          >
+                            Reading Addition (ADD)
+                          </label>
+                          <select
+                            id="left-eye-add"
+                            value={leftAdd}
+                            onChange={(e) => setLeftAdd(e.target.value)}
+                            className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
+                          >
+                            {ADD_OPTIONS.map((addOpt) => (
+                              <option key={addOpt} value={addOpt}>
+                                {addOpt}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       )}
                     </div>
                   </div>

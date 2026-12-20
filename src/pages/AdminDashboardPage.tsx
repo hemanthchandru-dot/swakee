@@ -700,6 +700,7 @@ export function AdminDashboardPage() {
                       'Premium Colour',
                       'Transparent Power',
                       'Toric Astigmatism',
+                      'Multifocal',
                       'Lens Care Solution',
                     ].map((t) => (
                       <option key={t} value={t}>

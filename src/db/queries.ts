@@ -213,9 +213,8 @@ export async function listProducts(filters: ProductFilterParams = {}) {
         }
         if (target === 'coloured-lenses') {
           return (
-            p.lensType !== 'Transparent Power' &&
-            p.lensType !== 'Toric Astigmatism' &&
-            p.lensType !== 'Lens Care Solution'
+            p.lensType === 'Natural Colour' ||
+            p.lensType === 'Premium Colour'
           );
         }
         if (target === 'toric-astigmatism-lenses') {

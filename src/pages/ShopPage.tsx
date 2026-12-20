@@ -11,6 +11,7 @@ const LENS_TYPES = [
   'Premium Colour',
   'Transparent Power',
   'Toric Astigmatism',
+  'Multifocal',
   'Lens Care Solution',
 ];
 const DURATIONS = ['Daily', 'Monthly', 'Quarterly', '6-Month', 'Multi-Purpose'];
@@ -117,7 +118,7 @@ export function ShopPage() {
   }, [searchParams]);
 
   const availableBrands = useMemo(() => {
-    const set = new Set<string>(['SWAKEE']);
+    const set = new Set<string>(['Alcon', 'Bausch + Lomb', 'CooperVision', 'Johnson & Johnson', 'SWAKEE']);
     products.forEach((p) => set.add(p.brand));
     return Array.from(set);
   }, [products]);

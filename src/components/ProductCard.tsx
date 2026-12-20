@@ -99,6 +99,13 @@ export function ProductCard({ product }: ProductCardProps) {
           <span>{product.colour}</span>
           <span aria-hidden="true">·</span>
           <span>{product.replacementSchedule}</span>
+          {(product.lensType === 'Toric Astigmatism' ||
+            product.categorySlug === 'toric-astigmatism-lenses') && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-medium text-[#6E515F]">Toric Lens</span>
+            </>
+          )}
           {product.isDemo && (
             <>
               <span aria-hidden="true">·</span>
