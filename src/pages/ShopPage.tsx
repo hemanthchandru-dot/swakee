@@ -118,7 +118,7 @@ export function ShopPage() {
   }, [searchParams]);
 
   const availableBrands = useMemo(() => {
-    const set = new Set<string>(['Alcon', 'Bausch + Lomb', 'CooperVision', 'Johnson & Johnson', 'SWAKEE']);
+    const set = new Set<string>(['Alcon', 'Bausch + Lomb', 'Celebration', 'CooperVision', 'Johnson & Johnson', 'Polylite', 'SWAKEE']);
     products.forEach((p) => set.add(p.brand));
     return Array.from(set);
   }, [products]);
