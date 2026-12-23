@@ -212,9 +212,12 @@ export async function listProducts(filters: ProductFilterParams = {}) {
           return p.categorySlug === target || p.replacementSchedule.toLowerCase() === 'monthly';
         }
         if (target === 'coloured-lenses') {
+          const lt = p.lensType.toLowerCase();
           return (
             p.lensType === 'Natural Colour' ||
-            p.lensType === 'Premium Colour'
+            p.lensType === 'Premium Colour' ||
+            lt.includes('colour') ||
+            lt.includes('color')
           );
         }
         if (target === 'toric-astigmatism-lenses') {

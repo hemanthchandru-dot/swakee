@@ -39,9 +39,44 @@ const SHADE_SWATCH_MAP: Record<string, string> = {
   blue: '#5482A6',
   'allure blue': '#4E7B9E',
   'brilliant blue': '#2F6FB2',
+  'dream blue': '#3E7CB1',
   green: '#558468',
   'gemstone green': '#377858',
+  'glory green': '#4C8B64',
+  'lively hazel': '#B58445',
+  'groovy gray': '#8E969E',
+  'jazzy brown': '#7D5132',
   honey: '#D49B3B',
+  'cute honey': '#D39C3E',
+  'trendy turquoise': '#3AA3A6',
+  'posh purple': '#7E5E9B',
+  'icy blue': '#4E89B8',
+  'mystery hazel': '#A97841',
+  'pretty purple': '#8561A4',
+  'naughty brown': '#744A2B',
+  'happy honey': '#D59F3B',
+  'tricky turquoise': '#36A3A3',
+  'sporty brown': '#7B4E2D',
+  'cool blue': '#3D7CB4',
+  'so purple': '#7D5B9E',
+  'aqua marine': '#2FA4A9',
+  'true hazel': '#B07F42',
+  'bold green': '#3D855E',
+  'magic gray': '#8E969E',
+  'breeze blue': '#4E89B8',
+  'hip hop hazel': '#B07F42',
+  'salsa gray': '#8A939B',
+  'peppy brown': '#7A4E2D',
+  'calypso green': '#3F8A66',
+  'purple aura': '#7F5B9F',
+  'spicy gray': '#868E96',
+  'envy green': '#3C8C5E',
+  turquoise: '#32A8A8',
+  'mel green': '#4E8A63',
+  'golden hazel': '#C28F41',
+  'marroni brown': '#6F462C',
+  'sepia gray': '#8A8984',
+  'storm gray': '#6F7982',
 };
 
 function extractAvailableShades(description: string): string[] {
@@ -226,31 +261,78 @@ export function ProductDetailPage() {
     !isSolution && !isMultifocalProduct && !isSphOnly && (isToricProduct || includeAstigmatism);
   const cylMaxMatch = product.description.match(/CYL up to (-?\d+(?:\.\d+)?)/i);
   const maxCylMagnitude = cylMaxMatch ? Math.abs(parseFloat(cylMaxMatch[1])) : null;
-  const availableCylOptions = maxCylMagnitude
-    ? CYL_OPTIONS.filter((c) => Math.abs(parseFloat(c)) <= maxCylMagnitude)
-    : CYL_OPTIONS;
+  const isCelebrationColorToric = product.slug === 'celebration-yearly-color-toric-pair';
+  const isCelebrationDisposableColorToric =
+    product.slug === 'celebration-disposable-color-toric-pair';
+  const isPolyliteOneDayColorToric = product.slug === 'polylite-oneday-color-toric-10pack';
+  const isBrownSelected = activeColour.toLowerCase().includes('brown');
+  const availableCylOptions = isCelebrationColorToric
+    ? ['-1.00', '-1.50', '-2.00', '-2.50']
+    : isCelebrationDisposableColorToric
+      ? isBrownSelected
+        ? ['-0.75', '-1.25', '-1.75', '-2.25']
+        : ['-0.75', '-1.25', '-1.75', '-2.25', '-2.75']
+      : isPolyliteOneDayColorToric
+        ? ['-0.75', '-1.25', '-1.75']
+        : maxCylMagnitude
+          ? CYL_OPTIONS.filter((c) => Math.abs(parseFloat(c)) <= maxCylMagnitude)
+          : CYL_OPTIONS;
+  const availableAxisOptions = isCelebrationColorToric
+    ? activeColour.toLowerCase().includes('gray') || activeColour.toLowerCase().includes('grey')
+      ? ['10°', '20°', '40°', '60°', '80°', '90°', '100°', '120°', '140°', '160°', '170°', '180°']
+      : ['10°', '20°', '80°', '90°', '100°', '160°', '170°', '180°']
+    : isCelebrationDisposableColorToric
+      ? isBrownSelected
+        ? ['10°', '20°', '40°', '60°', '90°', '120°', '140°', '160°', '170°', '180°']
+        : ['10°', '20°', '40°', '60°', '80°', '90°', '100°', '120°', '140°', '160°', '170°', '180°']
+      : isPolyliteOneDayColorToric
+        ? ['20°', '90°', '160°', '180°']
+        : AXIS_OPTIONS;
   const effectiveRightCyl = availableCylOptions.includes(rightCyl)
     ? rightCyl
     : availableCylOptions[0] || '-0.75';
   const effectiveLeftCyl = availableCylOptions.includes(leftCyl)
     ? leftCyl
     : availableCylOptions[0] || '-0.75';
+  const effectiveRightAxis = availableAxisOptions.includes(rightAxis)
+    ? rightAxis
+    : availableAxisOptions[availableAxisOptions.length - 1] || '180°';
+  const effectiveLeftAxis = availableAxisOptions.includes(leftAxis)
+    ? leftAxis
+    : availableAxisOptions[availableAxisOptions.length - 1] || '180°';
+  const highPlusShadeRestricted =
+    product.slug === 'celebration-yearly-color-pair' &&
+    !['gray', 'grey', 'brown'].includes(activeColour.toLowerCase());
+  const planoOnlyShadeRestricted =
+    product.slug === 'polylite-oneday-color-10pack' &&
+    !['magic gray', 'magic grey', 'sporty brown'].includes(activeColour.toLowerCase());
+  const visiblePowers = planoOnlyShadeRestricted
+    ? ['0.00 (Plano)']
+    : highPlusShadeRestricted
+      ? product.availablePowers.filter((pw) => !(pw.startsWith('+') && parseFloat(pw) > 10))
+      : product.availablePowers;
+  const effectiveRightPower = visiblePowers.includes(rightPower)
+    ? rightPower
+    : visiblePowers[0] || '0.00 (Plano)';
+  const effectiveLeftPower = visiblePowers.includes(leftPower)
+    ? leftPower
+    : visiblePowers[0] || '0.00 (Plano)';
   const formattedRightPower = isSolution
     ? product.availablePowers[0] || 'Standard Pack'
     : isMultifocalProduct
-      ? `SPH ${rightPower} / ADD ${rightAdd}`
+      ? `SPH ${effectiveRightPower} / ADD ${rightAdd}`
       : toricActive
-        ? `SPH ${rightPower} / CYL ${effectiveRightCyl} × ${rightAxis}`
-        : rightPower;
+        ? `SPH ${effectiveRightPower} / CYL ${effectiveRightCyl} × ${effectiveRightAxis}`
+        : effectiveRightPower;
   const formattedLeftPower = isSolution
     ? formattedRightPower
     : samePowerBothEyes
       ? formattedRightPower
       : isMultifocalProduct
-        ? `SPH ${leftPower} / ADD ${leftAdd}`
+        ? `SPH ${effectiveLeftPower} / ADD ${leftAdd}`
         : toricActive
-          ? `SPH ${leftPower} / CYL ${effectiveLeftCyl} × ${leftAxis}`
-          : leftPower;
+          ? `SPH ${effectiveLeftPower} / CYL ${effectiveLeftCyl} × ${effectiveLeftAxis}`
+          : effectiveLeftPower;
   const powerDisplay = isSolution
     ? formattedRightPower
     : samePowerBothEyes
@@ -412,7 +494,10 @@ export function ProductDetailPage() {
               </p>
             )}
 
-            {(product.lensType === 'Natural Colour' || product.lensType === 'Premium Colour') && (
+            {(product.lensType === 'Natural Colour' ||
+              product.lensType === 'Premium Colour' ||
+              product.lensType.toLowerCase().includes('color') ||
+              product.lensType.toLowerCase().includes('colour')) && (
                 <EyeTryOn
                   mode="compact"
                   key={mapShadeToTryOn(activeColour)}
@@ -591,11 +676,11 @@ export function ProductDetailPage() {
                       </label>
                       <select
                         id="right-eye-power"
-                        value={rightPower}
+                        value={effectiveRightPower}
                         onChange={(e) => setRightPower(e.target.value)}
                         className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] focus:border-[#8C6D7B] focus:outline-none"
                       >
-                        {product.availablePowers.map((pw) => (
+                        {visiblePowers.map((pw) => (
                           <option key={pw} value={pw}>
                             {pw}
                           </option>
@@ -634,11 +719,11 @@ export function ProductDetailPage() {
                           </label>
                           <select
                             id="right-eye-axis"
-                            value={rightAxis}
+                            value={effectiveRightAxis}
                             onChange={(e) => setRightAxis(e.target.value)}
                             className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
                           >
-                            {AXIS_OPTIONS.map((ax) => (
+                            {availableAxisOptions.map((ax) => (
                               <option key={ax} value={ax}>
                                 {ax}
                               </option>
@@ -695,11 +780,11 @@ export function ProductDetailPage() {
                         </label>
                         <select
                           id="left-eye-power"
-                          value={leftPower}
+                          value={effectiveLeftPower}
                           onChange={(e) => setLeftPower(e.target.value)}
                           className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] focus:border-[#8C6D7B] focus:outline-none"
                         >
-                          {product.availablePowers.map((pw) => (
+                          {visiblePowers.map((pw) => (
                             <option key={pw} value={pw}>
                               {pw}
                             </option>
@@ -738,11 +823,11 @@ export function ProductDetailPage() {
                             </label>
                             <select
                               id="left-eye-axis"
-                              value={leftAxis}
+                              value={effectiveLeftAxis}
                               onChange={(e) => setLeftAxis(e.target.value)}
                               className="mt-1 w-full rounded-xl border border-[#1D1B1E]/15 bg-white px-3 py-2 text-sm text-[#1D1B1E] tabular-nums focus:border-[#8C6D7B] focus:outline-none"
                             >
-                              {AXIS_OPTIONS.map((ax) => (
+                              {availableAxisOptions.map((ax) => (
                                 <option key={ax} value={ax}>
                                   {ax}
                                 </option>
